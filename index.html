@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sam Sinaei">
+<title>Sam Sinaei — Photography</title>
+<meta name="description" content="Sam Sinaei. Photography.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=JetBrains+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#e9e6df;
+    --dim:rgba(233,230,223,.30);
+    --hair:rgba(233,230,223,.14);
+
+    /* iOS safe areas — Dynamic Island / notch / home indicator */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+
+    /* outer padding, composed with safe areas */
+    --pad-edge: 18px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  html{
+    height:100%;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+
+  html,body{height:100%}
+
+  body{
+    height:100%;
+    height:100dvh;            /* tracks iOS toolbar collapse/expand */
+    background:#050505;
+    color:var(--ink);
+    font-family:'Cormorant Garamond',Garamond,'Times New Roman',serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+
+    /* iOS hardening */
+    overscroll-behavior:none;
+    touch-action:none;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-touch-callout:none;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  @media (pointer:fine){ body{cursor:none} }
+
+  /* ---------- layers ---------- */
+  #field{
+    position:fixed;inset:0;z-index:0;
+    width:100%;height:100%;display:block;
+    touch-action:none;
+  }
+  #vignette{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%,
+      rgba(0,0,0,0) 32%, rgba(0,0,0,.35) 70%, rgba(0,0,0,.72) 100%);
+  }
+  #grain{
+    position:fixed;inset:-60%;z-index:2;pointer-events:none;
+    opacity:.055;
+    background-repeat:repeat;
+    background-size:160px 160px;
+    mix-blend-mode:screen;
+    will-change:transform;
+    animation:grainShift .7s steps(1) infinite;
+  }
+  @keyframes grainShift{
+    0%,100%{transform:translate3d(0,0,0)}
+    20%{transform:translate3d(-3%,2%,0)}
+    40%{transform:translate3d(2%,-3%,0)}
+    60%{transform:translate3d(-2%,-2%,0)}
+    80%{transform:translate3d(3%,1%,0)}
+  }
+
+  /* ---------- content ---------- */
+  main{
+    position:fixed;inset:0;z-index:3;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:
+      calc(24px + var(--safe-t))
+      calc(24px + var(--safe-r))
+      calc(24px + var(--safe-b))
+      calc(24px + var(--safe-l));
+    pointer-events:none;
+  }
+
+  .name{
+    position:relative;
+    font-size:clamp(2.5rem,10.5vw,8rem);
+    font-weight:300;
+    letter-spacing:.045em;
+    line-height:1;
+    white-space:nowrap;
+    font-feature-settings:"liga" 1,"kern" 1;
+  }
+  .name .l{
+    display:inline-block;
+    will-change:transform;
+    transform:translate3d(0,0,0);
+  }
+  .name .sp{display:inline-block;width:.3em}
+
+  .rule{
+    width:44px;height:1px;
+    background:var(--hair);
+    margin:clamp(20px,3.4vh,34px) 0;
+  }
+
+  /* "PHOTOGRAPHY" — was clamp(8px,1.05vw,11px) */
+  .sub{
+    font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:clamp(10px,1.35vw,14px);
+    font-weight:300;
+    letter-spacing:.56em;
+    text-indent:.56em;
+    text-transform:uppercase;
+    color:var(--dim);
+  }
+
+  /* ---------- HUD (technical readouts — kept small) ---------- */
+  .hud, .foot{
+    position:fixed;z-index:4;
+    font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:9.5px;font-weight:300;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:rgba(233,230,223,.24);
+    pointer-events:none;
+    user-select:none;
+    white-space:nowrap;
+  }
+  .hud.tl{
+    top:calc(var(--pad-edge) + var(--safe-t));
+    left:calc(var(--pad-edge) + var(--safe-l));
+  }
+  .hud.tr{
+    top:calc(var(--pad-edge) + var(--safe-t));
+    right:calc(var(--pad-edge) + var(--safe-r));
+    text-align:right;
+  }
+  .hud.bl{
+    bottom:calc(var(--pad-edge) + var(--safe-b));
+    left:calc(var(--pad-edge) + var(--safe-l));
+  }
+  .hud.br{
+    bottom:calc(var(--pad-edge) + var(--safe-b));
+    right:calc(var(--pad-edge) + var(--safe-r));
+    text-align:right;
+  }
+
+  /* "AVAILABLE FOR COMMISSIONS" — was 9.5px, now 11.5px.
+     Raised to clear the larger contact bar below it. */
+  .foot{
+    left:50%;
+    bottom:calc(58px + var(--safe-b));
+    transform:translateX(-50%);
+    font-size:11.5px;
+    color:rgba(233,230,223,.22);
+    letter-spacing:.30em;text-indent:.30em;
+  }
+
+  /* ---------- contact — was 9.5px, now 11.5px ---------- */
+  .contact{
+    position:fixed;
+    left:50%;
+    bottom:calc(var(--pad-edge) + var(--safe-b));
+    transform:translateX(-50%);
+    z-index:4;
+    display:flex;align-items:center;gap:.85em;
+    font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;font-weight:300;
+    letter-spacing:.18em;text-transform:uppercase;
+    white-space:nowrap;
+    pointer-events:auto;
+  }
+  .contact a{
+    color:rgba(233,230,223,.50);
+    text-decoration:none;
+    padding:.75em .35em;              /* larger iOS tap target */
+    margin:-.75em -.35em;
+    border-bottom:1px solid transparent;
+    transition:color .35s ease,border-color .35s ease;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .contact a:hover,
+  .contact a:focus-visible{
+    color:rgba(233,230,223,.94);
+    border-bottom-color:rgba(233,230,223,.35);
+    outline:none;
+  }
+  .contact .sep{color:rgba(233,230,223,.18)}
+
+  /* ---------- reticle ---------- */
+  #reticle{
+    position:fixed;top:0;left:0;z-index:5;
+    width:88px;height:88px;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .7s ease;
+    will-change:transform;
+  }
+  #reticle.on{opacity:1}
+  #reticle svg{display:block;overflow:visible}
+  #reticle .iris polygon{vector-effect:non-scaling-stroke}
+
+  /* ---------- shutter flash ---------- */
+  #flash{
+    position:fixed;inset:0;z-index:6;
+    background:#fff;opacity:0;
+    pointer-events:none;
+  }
+
+  /* ---------- phones ---------- */
+  @media (max-width:600px){
+    :root{ --pad-edge: 14px; }
+
+    .hud.tl,.hud.bl,.hud.br{display:none}
+    .hud.tr{ font-size:8.5px }
+
+    .sub{ font-size:clamp(10px,3.1vw,13px); letter-spacing:.46em; text-indent:.46em; }
+
+    .foot{
+      font-size:10px;
+      letter-spacing:.24em;
+      bottom:calc(50px + var(--safe-b));
+    }
+    .contact{
+      font-size:10px;
+      letter-spacing:.13em;
+      gap:.7em;
+    }
+  }
+
+  /* very narrow / landscape phones */
+  @media (max-height:420px){
+    .foot{display:none}
+    .contact{ bottom:calc(10px + var(--safe-b)) }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #grain{ animation:none }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+
+<main>
+  <h1 class="name" aria-label="Sam Sinaei">
+    <span class="l" aria-hidden="true">S</span><span class="l" aria-hidden="true">a</span><span class="l" aria-hidden="true">m</span><span class="sp" aria-hidden="true"></span><span class="l" aria-hidden="true">S</span><span class="l" aria-hidden="true">i</span><span class="l" aria-hidden="true">n</span><span class="l" aria-hidden="true">a</span><span class="l" aria-hidden="true">e</span><span class="l" aria-hidden="true">i</span>
+  </h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="sub">Photography</p>
+</main>
+
+<div class="hud tl">Est. MMXIV</div>
+<div class="hud tr"><span id="fstop">f/2.8</span></div>
+<div class="hud bl"><span id="shutter">1/250</span></div>
+<div class="hud br">MMXXV</div>
+<div class="foot">Available for commissions</div>
+
+<div class="contact" aria-label="Contact">
+  <a href="tel:+989967110067">+98 996 711 0067</a>
+  <span class="sep" aria-hidden="true">·</span>
+  <a href="https://instagram.com/samsinian" target="_blank" rel="noopener noreferrer">@samsinian</a>
+</div>
+
+<div id="reticle" aria-hidden="true">
+  <svg width="88" height="88" viewBox="-44 -44 88 88">
+    <g stroke="rgba(233,230,223,.42)" stroke-width=".7" fill="none">
+      <circle r="30"/>
+      <line x1="0" y1="-37" x2="0" y2="-33"/>
+      <line x1="0" y1="33"  x2="0" y2="37"/>
+      <line x1="-37" y1="0" x2="-33" y2="0"/>
+      <line x1="33"  y1="0" x2="37"  y2="0"/>
+    </g>
+    <g class="iris" fill="none" stroke="rgba(233,230,223,.55)" stroke-width=".7">
+      <polygon points="17,0 8.5,14.7 -8.5,14.7 -17,0 -8.5,-14.7 8.5,-14.7"/>
+    </g>
+    <circle r="1.1" fill="rgba(233,230,223,.85)"/>
+  </svg>
+</div>
+
+<div id="flash" aria-hidden="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouch = matchMedia('(pointer: coarse)').matches;
+
+  /* =========================================================
+     FILM GRAIN
+     ========================================================= */
+  (function makeGrain(){
+    const S = 160;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const x = c.getContext('2d');
+    const img = x.createImageData(S, S);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      d[i] = d[i+1] = d[i+2] = v;
+      d[i+3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    document.getElementById('grain').style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+  })();
+
+  /* =========================================================
+     VIEWPORT — visualViewport is the reliable source on iOS,
+     because innerHeight ignores the dynamic toolbar.
+     ========================================================= */
+  function viewportSize(){
+    const vv = window.visualViewport;
+    if (vv) {
+      return {
+        w: Math.round(vv.width),
+        h: Math.round(vv.height)
+      };
+    }
+    return {
+      w: document.documentElement.clientWidth  || window.innerWidth,
+      h: document.documentElement.clientHeight || window.innerHeight
+    };
+  }
+
+  /* =========================================================
+     THE FIELD
+     ========================================================= */
+  const canvas  = document.getElementById('field');
+  const ctx     = canvas.getContext('2d', { alpha: true });
+
+  const CELL    = 80;
+  const SUB     = 4;
+  const FINE    = CELL / SUB;
+  const R       = 340;
+  const R2      = R * R;
+  const MAG     = 0.78;
+
+  let W = 0, H = 0, DPR = 1;
+  let cols = 0, rows = 0, grid = null;
+
+  function computeDPR(){
+    const raw = window.devicePixelRatio || 1;
+    return Math.min(raw, 2);
+  }
+
+  function resizeCanvas(){
+    const vp = viewportSize();
+    W = vp.w;
+    H = vp.h;
+    DPR = computeDPR();
+
+    canvas.width  = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    cols = Math.ceil(W / FINE) + 4;
+    rows = Math.ceil(H / FINE) + 4;
+    grid = new Float32Array(cols * rows * 2);
+
+    measureName();
+  }
+
+  /* ---- pointer state ---- */
+  const pointer = {
+    x: 0, y: 0,
+    tx: 0, ty: 0,
+    hasMoved: false,
+    speed: 0,
+    down: false
+  };
+  (function initPointer(){
+    const vp = viewportSize();
+    pointer.x = pointer.tx = vp.w * 0.5;
+    pointer.y = pointer.ty = vp.h * 0.5;
+  })();
+
+  /* =========================================================
+     NAME LETTERS
+     ========================================================= */
+  const letters  = Array.from(document.querySelectorAll('.name .l'));
+  letters.forEach(l => { l._x = 0; l._y = 0; l._bx = 0; l._by = 0; });
+
+  function measureName(){
+    letters.forEach(l => { l.style.transform = 'none'; });
+    letters.forEach(l => {
+      const r = l.getBoundingClientRect();
+      l._bx = r.left + r.width  * 0.5;
+      l._by = r.top  + r.height * 0.5;
+    });
+  }
+
+  /* =========================================================
+     HUD
+     ========================================================= */
+  const fstopEl   = document.getElementById('fstop');
+  const shutterEl = document.getElementById('shutter');
+  let hudTimer = 0;
+
+  function updateHUD(){
+    const nx = Math.min(Math.max(pointer.x / W, 0), 1);
+    const ny = Math.min(Math.max(pointer.y / H, 0), 1);
+    const f = (1.4 + Math.pow(nx, 1.6) * 21).toFixed(1);
+    const s = Math.round(30 + Math.pow(ny, 1.4) * 3900);
+    fstopEl.textContent   = 'f/' + f;
+    shutterEl.textContent = '1/' + s;
+  }
+
+  /* =========================================================
+     RETICLE
+     ========================================================= */
+  const reticle = document.getElementById('reticle');
+  const irisEl  = reticle.querySelector('.iris');
+  let irisAngle = 0;
+  let irisScale = 1;
+
+  /* =========================================================
+     SHUTTER FLASH
+     ========================================================= */
+  const flash = document.getElementById('flash');
+  function fireFlash(){
+    flash.style.transition = 'none';
+    flash.style.opacity = '0.82';
+    requestAnimationFrame(() => {
+      flash.style.transition = 'opacity .55s cubic-bezier(.2,.6,.2,1)';
+      flash.style.opacity = '0';
+    });
+  }
+
+  /* =========================================================
+     MAIN LOOP
+     ========================================================= */
+  let last = performance.now();
+
+  function frame(now){
+    const dt = Math.min(now - last, 48);
+    last = now;
+
+    if (!pointer.hasMoved && !reduceMotion){
+      const a = now * 0.00022;
+      pointer.tx = W * 0.5 + Math.cos(a)        * W * 0.24;
+      pointer.ty = H * 0.5 + Math.sin(a * 1.37) * H * 0.24;
+    }
+
+    const ease = 1 - Math.pow(1 - 0.085, dt / 16.67);
+    const prevX = pointer.x, prevY = pointer.y;
+    pointer.x += (pointer.tx - pointer.x) * ease;
+    pointer.y += (pointer.ty - pointer.y) * ease;
+
+    const moved = Math.hypot(pointer.x - prevX, pointer.y - prevY);
+    pointer.speed += (moved - pointer.speed) * 0.18;
+
+    /* --- build the distorted grid -------------------------- */
+    let k = 0;
+    for (let j = 0; j < rows; j++){
+      const by = (j - 1) * FINE;
+      for (let i = 0; i < cols; i++, k += 2){
+        const bx = (i - 1) * FINE;
+        const dx = bx - pointer.x;
+        const dy = by - pointer.y;
+        const d2 = dx * dx + dy * dy;
+
+        if (d2 < R2){
+          const d = Math.sqrt(d2);
+          const t = 1 - d / R;
+          const f = t * t * (3 - 2 * t);
+          const s = 1 + MAG * f;
+          grid[k]     = pointer.x + dx * s;
+          grid[k + 1] = pointer.y + dy * s;
+        } else {
+          grid[k]     = bx;
+          grid[k + 1] = by;
+        }
+      }
+    }
+
+    /* --- trace the hairlines ------------------------------- */
+    ctx.clearRect(0, 0, W, H);
+
+    const path = new Path2D();
+
+    for (let j = 0; j < rows; j += SUB){
+      let idx = (j * cols) * 2;
+      path.moveTo(grid[idx], grid[idx + 1]);
+      for (let i = 1; i < cols; i++){
+        idx = (j * cols + i) * 2;
+        path.lineTo(grid[idx], grid[idx + 1]);
+      }
+    }
+    for (let i = 0; i < cols; i += SUB){
+      let idx = i * 2;
+      path.moveTo(grid[idx], grid[idx + 1]);
+      for (let j = 1; j < rows; j++){
+        idx = (j * cols + i) * 2;
+        path.lineTo(grid[idx], grid[idx + 1]);
+      }
+    }
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(233,230,223,0.072)';
+    ctx.stroke(path);
+
+    /* --- lens glow ---------------------------------------- */
+    const glow = ctx.createRadialGradient(
+      pointer.x, pointer.y, 0,
+      pointer.x, pointer.y, R
+    );
+    glow.addColorStop(0.00, 'rgba(233,230,223,0.085)');
+    glow.addColorStop(0.35, 'rgba(233,230,223,0.040)');
+    glow.addColorStop(0.75, 'rgba(233,230,223,0.012)');
+    glow.addColorStop(1.00, 'rgba(233,230,223,0)');
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = glow;
+    ctx.fillRect(pointer.x - R, pointer.y - R, R * 2, R * 2);
+    ctx.globalCompositeOperation = 'source-over';
+
+    /* --- letters ------------------------------------------- */
+    for (let i = 0; i < letters.length; i++){
+      const l = letters[i];
+      const dx = pointer.x - l._bx;
+      const dy = pointer.y - l._by;
+      const d  = Math.hypot(dx, dy) || 1;
+      const f  = Math.max(0, 1 - d / 280);
+      const s  = f * f * (3 - 2 * f);
+      const tx = -(dx / d) * s * 15;
+      const ty = -(dy / d) * s * 15;
+
+      l._x += (tx - l._x) * 0.13;
+      l._y += (ty - l._y) * 0.13;
+
+      l.style.transform =
+        `translate3d(${l._x.toFixed(2)}px,${l._y.toFixed(2)}px,0)`;
+    }
+
+    /* --- reticle ------------------------------------------- */
+    if (pointer.hasMoved) reticle.classList.add('on');
+
+    reticle.style.transform =
+      `translate3d(${(pointer.tx - 44).toFixed(1)}px,${(pointer.ty - 44).toFixed(1)}px,0)`;
+
+    const speedNorm = Math.min(pointer.speed / 22, 1);
+    const targetScale = pointer.down ? 0.34 : 1 - speedNorm * 0.5;
+    irisScale += (targetScale - irisScale) * 0.16;
+    irisAngle += 0.25 + speedNorm * 6.5;
+
+    irisEl.setAttribute(
+      'transform',
+      `rotate(${irisAngle.toFixed(2)}) scale(${irisScale.toFixed(3)})`
+    );
+
+    /* --- HUD (throttled) ----------------------------------- */
+    if (now - hudTimer > 110){
+      hudTimer = now;
+      updateHUD();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* =========================================================
+     EVENTS
+     ========================================================= */
+  function onMove(x, y){
+    pointer.tx = x;
+    pointer.ty = y;
+    pointer.hasMoved = true;
+  }
+
+  window.addEventListener('pointermove', e => {
+    onMove(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (t) onMove(t.clientX, t.clientY);
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', e => {
+    onMove(e.clientX, e.clientY);
+    pointer.down = true;
+    fireFlash();
+  }, { passive: true });
+
+  window.addEventListener('pointerup',     () => { pointer.down = false; });
+  window.addEventListener('pointercancel', () => { pointer.down = false; });
+  window.addEventListener('touchend',      () => { pointer.down = false; });
+
+  window.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* =========================================================
+     RESIZE
+     ========================================================= */
+  let resizeRaf = 0;
+  function scheduleResize(){
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      resizeCanvas();
+    });
+  }
+
+  window.addEventListener('resize', scheduleResize, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(scheduleResize, 120);
+    setTimeout(scheduleResize, 320);
+  }, { passive: true });
+
+  if (window.visualViewport){
+    window.visualViewport.addEventListener('resize', scheduleResize, { passive: true });
+    window.visualViewport.addEventListener('scroll', scheduleResize, { passive: true });
+  }
+
+  /* =========================================================
+     BOOT
+     ========================================================= */
+  resizeCanvas();
+
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(measureName);
+  }
+  window.addEventListener('load', measureName);
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
